@@ -70,12 +70,14 @@ type mergeView struct {
 
 	// result is the document edited in the middle, the base at first, and
 	// ed its editor here. The sides have buffers of their own, which no
-	// one edits.
-	doc       *document
-	ed        *editor
-	oursBuf   *ui.TextBuffer
-	theirsBuf *ui.TextBuffer
-	gen       uint64 // the result's version the regions were worked out at
+	// one edits, and highlighters to color them, as the result's document
+	// colors its own.
+	doc              *document
+	ed               *editor
+	oursBuf          *ui.TextBuffer
+	theirsBuf        *ui.TextBuffer
+	oursHL, theirsHL *highlight.Highlighter
+	gen              uint64 // the result's version the regions were worked out at
 
 	// chosen is the region the actions take, -1 for none, and current the
 	// one gone to last, which the next conflict goes on from.
@@ -115,13 +117,14 @@ type mergeView struct {
 }
 
 // paneScroll is what one of the three panes keeps as it shows: its
-// scrolling, how wide its widest line was, and where it laid its lines
-// out as they wrap.
+// scrolling, how wide its widest line was, where it laid its lines out
+// as they wrap, and the colors of the tokens in view.
 type paneScroll struct {
 	scroll, hscroll     ui.ScrollState
 	viewH               float32
 	widest              int
 	wideVer             uint64
+	colors              colorCache
 	lines               ui.TextLines
 	laidVer             uint64  // the version the wrapping lines were laid out at
 	laidW               float32 // the width they were laid out for
@@ -475,8 +478,16 @@ func (v *mergeView) syncRegions() {
 // name is what the tab says: the file's name.
 func (v *mergeView) name() string { return filepath.Base(v.path) }
 
-// stop lets go of the document's highlighter, as the tab closes.
+// stop lets go of the highlighters, as the tab closes.
 func (v *mergeView) stop() {
+	if v.oursHL != nil {
+		v.oursHL.Close()
+		v.oursHL = nil
+	}
+	if v.theirsHL != nil {
+		v.theirsHL.Close()
+		v.theirsHL = nil
+	}
 	if v.doc != nil {
 		v.ed.release()
 		if len(v.doc.views) == 0 {
@@ -583,6 +594,8 @@ func (a *app) takeMergeVersions(v *mergeView, base, ours, theirs git.Stage, ours
 	// A binary file has no lines to merge, nor a result to edit: the view
 	// only says so.
 	if !v.binary {
+		v.oursHL = highlight.New(highlight.Lexer(v.path), a.invalidate)
+		v.theirsHL = highlight.New(highlight.Lexer(v.path), a.invalidate)
 		v.regions = mergeRegions(v.baseLines, v.oursLines, v.theirsLines)
 		a.makeMergeResult(v, data, readErr)
 	}

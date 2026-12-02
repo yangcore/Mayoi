@@ -7,6 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"mayoi/internal/highlight"
 	"mayoi/locales"
 )
 
@@ -602,6 +603,14 @@ func (a *app) mergePane(c *ui.Context, v *mergeView, k int, label, tip string) {
 				Font(f.family).FontSize(f.size).FontWeight(f.weight).FixedLineHeight(f.lineH).TextColor(p.text).
 				TabSize(float32(f.tabSize)).FillHeight().Padding(editorPadY, textPadR, editorPadY, mergeTextX).
 				Label(label).Tooltip(tip)
+			// The lines in view show in the colors of their tokens, as an
+			// editor's do, until the highlighter lexes them again.
+			if h := v.paneHL(k); h != nil && h.Lexer() != nil {
+				snap := buf.Snapshot()
+				first, last := a.linesInView(a.mergeGeometry(v, k), v.panes[k].scroll.Y, view.H)
+				h.Request(snap, first, last)
+				area.TextRanges(v.panes[k].colors.ranges(h, p, snap, first, last, f.bold())...)
+			}
 			if k == 1 {
 				vimKeys := a.prefs().Vim && v.ed.vim.mode != vimInsert
 				area.ReadOnly(vimKeys || a.chording() || v.ed.locked())
@@ -811,6 +820,21 @@ func (a *app) paintMergeRegions(pt *ui.Painter, v *mergeView, k int, r ui.Rect) 
 	if k == 1 {
 		a.paintMergeFlash(pt, v, r)
 	}
+}
+
+// paneHL returns the highlighter of a pane: the result's document's, or
+// one of the sides' own.
+func (v *mergeView) paneHL(k int) *highlight.Highlighter {
+	switch k {
+	case 0:
+		return v.oursHL
+	case 2:
+		return v.theirsHL
+	}
+	if v.doc != nil {
+		return v.doc.hl
+	}
+	return nil
 }
 
 // paneBuf returns the text buffer a pane shows.

@@ -14,6 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	gitpkg "mayoi/internal/git"
+	"mayoi/internal/highlight"
 	"mayoi/locales"
 )
 
@@ -201,18 +202,23 @@ func TestSyncRegionsGrown(t *testing.T) {
 // changed at the same lines. The merge itself may fail: that is the
 // conflict.
 func (hs *harness) mergeRepo(base, ours, theirs string) func(args ...string) string {
+	return hs.mergeRepoFile("shared.txt", base, ours, theirs)
+}
+
+// mergeRepoFile is mergeRepo with the conflict in the file name.
+func (hs *harness) mergeRepoFile(name, base, ours, theirs string) func(args ...string) string {
 	t := hs.t
 	git := hs.gitRepo()
-	os.WriteFile(hs.path("shared.txt"), []byte(base), 0o644)
-	git("add", "shared.txt")
+	os.WriteFile(hs.path(name), []byte(base), 0o644)
+	git("add", name)
 	git("commit", "-qm", "base")
 	git("checkout", "-qb", "side")
-	os.WriteFile(hs.path("shared.txt"), []byte(theirs), 0o644)
-	git("add", "shared.txt")
+	os.WriteFile(hs.path(name), []byte(theirs), 0o644)
+	git("add", name)
 	git("commit", "-qm", "theirs")
 	git("checkout", "-q", "main")
-	os.WriteFile(hs.path("shared.txt"), []byte(ours), 0o644)
-	git("add", "shared.txt")
+	os.WriteFile(hs.path(name), []byte(ours), 0o644)
+	git("add", name)
 	git("commit", "-qm", "ours")
 	cmd := exec.Command("git", "-C", hs.root, "merge", "side")
 	if out, err := cmd.CombinedOutput(); err == nil {
@@ -257,6 +263,32 @@ func (hs *harness) awaitMerge() {
 		hs.settle()
 	}
 	hs.settle()
+}
+
+// TestMergePanesHighlight: the panes of a merge show their lines in the
+// colors of their tokens, as the editor does — the result's from its
+// document's highlighter, and each side's from one of its own.
+func TestMergePanesHighlight(t *testing.T) {
+	hs := newHarness(t, true)
+	base := "package calc\n\nfunc f() int {\n\treturn 1\n}\n"
+	ours := "package calc\n\nfunc f() int {\n\treturn 2\n}\n"
+	theirs := "package calc\n\nfunc f() int {\n\treturn 3\n}\n"
+	hs.mergeRepoFile("calc.go", base, ours, theirs)
+	v := hs.mergeOfRel("calc.go")
+	hs.settle()
+	keyword := hs.a.pal.syntax[highlight.Keyword]
+	for k := range v.panes {
+		found := false
+		for _, r := range v.panes[k].colors.out {
+			if r.Color == keyword {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("pane %d shows no keyword colors: %+v", k, v.panes[k].colors.out)
+		}
+	}
 }
 
 func TestMergeViewOpens(t *testing.T) {
