@@ -5,6 +5,7 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
+- A quote in the text of a Vue template no longer stops the highlighting that follows it.
 - Plugin webviews show their page on Windows, instead of the plugin folder's file list.
 - **Write Commit Message with AI** can use your own OpenAI-compatible endpoint, without signing in to Mon.
 - Diffs remember **Show Full Files**, and `diffFullFiles` sets it for every diff, whole or folded.
