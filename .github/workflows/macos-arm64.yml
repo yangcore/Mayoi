@@ -1,0 +1,40 @@
+name: macOS arm64
+
+# Builds the Apple silicon app and its disk image on a macOS runner. The
+# build is ad hoc signed and not notarized: it runs on the Mac it is
+# downloaded to after the first open, and Gatekeeper warns on that first
+# open. Add the release secrets to sign with a Developer ID and notarize.
+on:
+  workflow_dispatch:
+  push:
+    branches: [yc-add-self]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build Mayoi for Apple silicon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: go tool mygo build -platform darwin/arm64 -sign -
+      - name: Zip the app
+        run: |
+          app="$(find build -name 'Mayoi.app' -type d | head -1)"
+          test -n "$app" || { echo "::error::no Mayoi.app in build"; exit 1; }
+          ditto -c -k --keepParent "$app" Mayoi-arm64.app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mayoi-macos-arm64
+          path: |
+            build/darwin-arm64/*.dmg
+            Mayoi-arm64.app.zip
+          if-no-files-found: error
+          retention-days: 14
