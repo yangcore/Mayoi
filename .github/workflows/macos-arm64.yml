@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# One build at a time: a new run cancels the one queued or running before
+# it, so clicking the trigger twice does not stack builds.
+concurrency:
+  group: macos-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest
