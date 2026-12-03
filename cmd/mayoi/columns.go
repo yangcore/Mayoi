@@ -104,11 +104,17 @@ func (t *colTab) name() string {
 	case t.diff != nil:
 		return t.diff.name()
 	case t.merge != nil:
+		if t.merge.vscode {
+			return locales.ConflictMergingTab(t.merge.name())
+		}
 		return t.merge.name()
 	case t.tool != nil:
 		return t.tool.name()
 	case t.issue != nil:
 		return t.issue.name()
+	}
+	if t.ed != nil && t.ed.merging {
+		return locales.ConflictMergingTab(t.ed.name())
 	}
 	return t.ed.name()
 }
@@ -383,7 +389,7 @@ func (a *app) openFileIn(col *column, at int, path string, focus bool) {
 		}
 	}
 	at = min(max(at, 0), len(col.tabs))
-	t := &colTab{ed: newEditor(doc), transient: a.opening}
+	t := &colTab{ed: newEditor(doc), transient: a.opening && a.prefs().CodePreview}
 	at = a.addTab(col, at, t)
 	a.activate(col, at, focus)
 	if isMarkdown(t.ed.document) {
@@ -414,6 +420,17 @@ func (a *app) previewFile(path string) {
 	col := a.fileColumn()
 	if i := col.showingFile(path); i >= 0 {
 		a.activate(col, i, false)
+		return
+	}
+	if !a.prefs().CodePreview {
+		// The preview is off: the file gets a tab of its own, and the
+		// column's preview tab, if it has one, stays as one too.
+		for _, t := range col.tabs {
+			if t.transient {
+				a.keepTab(t)
+			}
+		}
+		a.openFileIn(col, col.active+1, path, false)
 		return
 	}
 	a.previewIn(col, func(at int) {
@@ -515,7 +532,7 @@ func (a *app) openImage(col *column, at int, path string, focus bool) {
 		a.tree.Watch(path)
 	}
 	at = min(max(at, 0), len(col.tabs))
-	at = a.addTab(col, at, &colTab{view: v, transient: a.opening})
+	at = a.addTab(col, at, &colTab{view: v, transient: a.opening && a.prefs().CodePreview})
 	a.activate(col, at, focus)
 }
 
@@ -975,7 +992,13 @@ func (a *app) split(down bool) {
 			base: t.merge.base, oursT: t.merge.oursT, theirsT: t.merge.theirsT,
 			baseLines: t.merge.baseLines, oursLines: t.merge.oursLines, theirsLines: t.merge.theirsLines,
 			regions: t.merge.regions, binary: t.merge.binary, crlf: t.merge.crlf,
-			doc: t.merge.doc}
+			doc: t.merge.doc,
+			// The VS Code style's own state, which the two views share.
+			vscode: t.merge.vscode, start: t.merge.start,
+			splitX: t.merge.splitX, splitY: t.merge.splitY, stacked: t.merge.stacked,
+			combineText: t.merge.combineText, combineOK: t.merge.combineOK,
+			wordSpans: t.merge.wordSpans, baseWordSpans: t.merge.baseWordSpans,
+			oursShort: t.merge.oursShort, theirsShort: t.merge.theirsShort, vsPairs: t.merge.vsPairs}
 		// A merge still being read, or a binary one, has no result yet,
 		// nor ever: the one still being read is read again for the view.
 		fresh := v.doc == nil && !v.binary && v.err == ""

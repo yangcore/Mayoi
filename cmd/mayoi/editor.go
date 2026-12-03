@@ -644,7 +644,11 @@ func (a *app) editorView(c *ui.Context, d *editor) {
 		var highlights, strikes []lineRun
 		if d.hl != nil && d.hl.Lexer() != nil {
 			d.hl.Request(snap, first, last)
-			area.TextRanges(d.colors.ranges(d.hl, p, snap, first, last, f.bold())...)
+			ranges := d.colors.ranges(d.hl, p, snap, first, last, f.bold())
+			if extra := a.conflictTextRanges(d, snap, first, last); len(extra) > 0 {
+				ranges = append(append(make([]ui.TextRange, 0, len(ranges)+len(extra)), ranges...), extra...)
+			}
+			area.TextRanges(ranges...)
 			highlights, strikes = d.colors.marks, d.colors.strikes
 		}
 		// The problems plugins found on the lines in view, underlined.
@@ -842,6 +846,7 @@ func (a *app) editorView(c *ui.Context, d *editor) {
 			if y := lineY(r, caretLine); !selecting && y+lineH > r.Y && y < r.Y+r.H {
 				pt.Fill(ui.Rect{X: r.X, Y: y, W: r.W, H: lineHeight(caretLine)}, p.line, 0)
 			}
+			a.paintConflicts(pt, d, snap, g, first, last, r, textX, gutterW, view.W)
 			for _, l := range caretLines {
 				if !g.hidden(l) {
 					pt.Fill(ui.Rect{X: r.X, Y: lineY(r, l), W: r.W, H: lineHeight(l)}, p.line, 0)

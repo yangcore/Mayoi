@@ -160,6 +160,10 @@ type Prefs struct {
 	// AutoSave saves changed files a moment after an edit, and as the
 	// keyboard leaves them.
 	AutoSave bool `json:"autoSave"`
+	// CodePreview opens a file chosen in the Explorer in a preview tab,
+	// which the next file replaces. Off, every file opens a tab of its
+	// own.
+	CodePreview bool `json:"codePreview"`
 	// WordWrap wraps long lines at the edge of the editor, rather than
 	// scrolling sideways to them. A tab may choose otherwise, until this
 	// changes: Settings.WrapGen counts its changes.
@@ -237,6 +241,10 @@ type Prefs struct {
 	// conflict holds in its result when the merge view opens. The
 	// conflicts stand, for the hand to decide.
 	MergeAutoApply bool `json:"mergeAutoApply"`
+	// MergeStyle is how a conflicted file is resolved: "" or "vscode" for
+	// the VS Code style, with inline actions in the file and a merge
+	// editor, or "classic" for the three-column merge view.
+	MergeStyle string `json:"mergeStyle,omitempty"`
 	// ScmTree lists the changes in source control in a tree of their
 	// folders, rather than by path.
 	ScmTree bool `json:"scmTree,omitempty"`
@@ -651,7 +659,7 @@ func Default() *Settings {
 	return &Settings{
 		Prefs: Prefs{
 			FontSize: 13, FontFamily: "monospace", FontWeight: 400, LineHeight: 1.55, TabSize: 4,
-			AutoSave: true, Blame: true, EditorHover: true, SearchFollowSymlinks: true, TerminalCopyOnSelect: true, TerminalBackendHcShowInHerdr: true, PreviewMermaid: true, PreviewMath: true,
+			AutoSave: true, Blame: true, EditorHover: true, SearchFollowSymlinks: true, TerminalCopyOnSelect: true, TerminalBackendHcShowInHerdr: true, PreviewMermaid: true, PreviewMath: true, CodePreview: true,
 			DiffAlignedRows: true, DiffContext: 3, DiffSyncScroll: true, MergeAutoApply: true, DiffHistoryOnly: true,
 			UsageStats: true, ConfirmBeforeQuit: true,
 		},
@@ -769,6 +777,9 @@ func (p *Prefs) normalize() {
 		p.DiffWhitespace = ""
 	}
 	p.DiffContext = min(max(p.DiffContext, 0), MaxDiffContext)
+	if p.MergeStyle != "classic" && p.MergeStyle != "vscode" {
+		p.MergeStyle = ""
+	}
 
 	// "" and "bottom" are the same panel position.
 	if p.PanelPosition != "left" && p.PanelPosition != "right" {

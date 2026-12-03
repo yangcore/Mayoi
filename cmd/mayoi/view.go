@@ -756,6 +756,7 @@ func (a *app) columnView(c *ui.Context, col *column) {
 						a.findReveal(shown.ed)
 					}
 					a.editorView(c, shown.ed)
+					a.conflictButtonView(c, shown.ed)
 					a.hunkPeekView(c, shown.ed)
 					a.reviewBoxView(c, shown.ed)
 					a.agentContextView(c, shown.ed)

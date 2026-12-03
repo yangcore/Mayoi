@@ -43,9 +43,18 @@ type document struct {
 	languageOwner string // retain the selected declaration across plugin reloads
 	lexerOwner    *plugin.Plugin
 	lenses        []codeLensBatch
-	id            int
-	path          string // absolute; "" for an untitled document
-	title         string // an untitled document's name
+	// conflicts are the markers of a file in conflict, read for the
+	// version conflictsVer: the inline resolution of a fork's VS Code
+	// style. An upstream that resolves conflicts itself supersedes them.
+	conflicts    []conflictBlock
+	conflictsVer uint64
+	conflictsOK  bool
+	// merging is whether the file is one a merge stopped for, as the
+	// VS Code style's conflict view found it.
+	merging bool
+	id      int
+	path    string // absolute; "" for an untitled document
+	title   string // an untitled document's name
 	// number is the number of an untitled document's name, and kept the
 	// file that keeps its text as the app quits, of version keptVersion.
 	number int

@@ -79,6 +79,7 @@ var Schema = []Field{
 	{Key: "fontFeatures", Category: CatFonts, Kind: KindList},
 
 	{Key: "autoSave", Category: CatEditor, Kind: KindBool, Folder: true},
+	{Key: "codePreview", Category: CatEditor, Kind: KindBool},
 	{Key: "wordWrap", Category: CatEditor, Kind: KindBool, Folder: true},
 	{Key: "columnGuides", Category: CatEditor, Kind: KindJSON, Folder: true},
 	{Key: "trimTrailingWhitespace", Category: CatEditor, Kind: KindBool, Folder: true},
@@ -117,6 +118,7 @@ var Schema = []Field{
 	{Key: "diffSyncScroll", Category: CatDiff, Kind: KindBool},
 	{Key: "diffAlignedRows", Category: CatDiff, Kind: KindBool},
 	{Key: "mergeAutoApply", Category: CatDiff, Kind: KindBool, Folder: true},
+	{Key: "mergeStyle", Category: CatDiff, Kind: KindEnum, Options: []string{"", "vscode", "classic"}},
 
 	{Key: "blame", Category: CatGit, Kind: KindBool, Folder: true},
 	{Key: "scmTree", Category: CatGit, Kind: KindBool},

@@ -234,6 +234,9 @@ func newHarness(t testing.TB, dark bool) *harness {
 	// The tests open Markdown as text, the editor they drive, in case
 	// markdownMode's default changes.
 	s.MarkdownMode = ""
+	// The merge tests drive the classic view; those of the VS Code style
+	// set it themselves.
+	s.MergeStyle = "classic"
 	w := s.NewWindow()
 	w.Folder = root
 	h := &fakeHost{folder: root}

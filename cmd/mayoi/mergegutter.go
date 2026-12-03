@@ -79,7 +79,11 @@ func (a *app) syncMergePanes(v *mergeView) {
 	}
 	if moved >= 0 && v.loaded && v.doc != nil {
 		end := func(k int) float32 {
-			return max(0, 2*editorPadY+a.mergeGeometry(v, k).top(v.paneLineCount(k))-v.panes[k].viewH)
+			n := v.paneLineCount(k)
+			if v.vscode {
+				n = v.vsPaneLineCount(k)
+			}
+			return max(0, 2*editorPadY+a.mergeGeometry(v, k).top(n)-v.panes[k].viewH)
 		}
 		h := v.panes[moved].viewH
 		s := v.panes[moved].scroll.Y

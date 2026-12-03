@@ -152,6 +152,10 @@ func (a *app) tabStrip(c *ui.Context, col *column) {
 							icon, tint = t.tool.icon(), p.accent
 						case t.issue != nil:
 							icon, tint = t.issue.icon(), p.addedFg
+						case t.merge != nil:
+							icon, tint = iconMerge, p.changed
+						case t.ed != nil && t.ed.merging:
+							icon, tint = iconMerge, p.changed
 						case t.term == nil:
 							icon, tint = fileIcon(p, cmp.Or(t.path(), t.name()))
 						}
@@ -184,7 +188,8 @@ func (a *app) tabStrip(c *ui.Context, col *column) {
 						x.Transition(hoverFade)
 						x.Children(func() {
 							switch {
-							case t.ed != nil && t.ed.dirty() && !x.Hovered():
+							case t.ed != nil && t.ed.dirty() && !x.Hovered(),
+								t.merge != nil && t.merge.doc != nil && t.merge.doc.dirty() && !x.Hovered():
 								ui.Box(c.Key("dot")).Size(8, 8).Radius(4).Background(p.text.Alpha(0.7)).Transition(dotPop)
 							case t.pinned && !x.Hovered():
 								// A pinned tab shows its pin, the cross under the pointer.

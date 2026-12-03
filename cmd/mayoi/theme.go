@@ -74,6 +74,10 @@ type palette struct {
 	added                 ui.Color // lines changed since Git's last commit
 	changed               ui.Color
 	removed               ui.Color
+	// incoming is the color of the incoming side of a merge, which the
+	// VS Code-style conflict view tints and marks.
+	incoming   ui.Color
+	incomingFg ui.Color
 	// modifiedFg, addedFg, removedFg and dangerFg are those colors as
 	// text: the same hues, darker on a light window or lighter on a dark
 	// one, as far as they need to read at 4.5:1 on the chrome and the
@@ -1489,6 +1493,8 @@ func (p *palette) derive() *palette {
 	p.addedFg = legible(p.added, p.dark, p.chrome, p.editor, p.panel)
 	p.removedFg = legible(p.removed, p.dark, p.chrome, p.editor, p.panel)
 	p.dangerFg = legible(p.danger, p.dark, p.chrome, p.editor, p.panel)
+	p.incoming = p.ansi[4]
+	p.incomingFg = legible(p.incoming, p.dark, p.chrome, p.editor, p.panel)
 	p.selected = p.selection.Over(p.editor)
 	p.selectedDim = p.selection.Alpha(0.5).Over(p.editor)
 	p.cursor = p.accent.Alpha(0.5)

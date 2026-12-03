@@ -344,7 +344,7 @@ func (a *app) commandsIn(t locales.Messages) []command {
 // shown when it is in conflict.
 func (a *app) solveActiveConflicts() {
 	if t := a.activeTab(); t != nil && t.path() != "" {
-		a.openMerge(t.path(), true)
+		a.openMergeForStyle(t.path(), true)
 	}
 }
 

@@ -89,6 +89,7 @@ takes its default.
 | `projectTabStyle`       | none          | A label, color and icon for each folder                     | A square's context menu on the rail            |
 | `locale`                | `""`          | `""` (follow the system), `"en"`, `"zh-Hans"`, `"ja"`       | **View → Language**                            |
 | `autoSave`              | `true`        | `true`, `false`                                             | **File → Auto Save**                           |
+| `codePreview`           | `true`        | `true`, `false`                                             | Only this file                                 |
 | `wordWrap`              | `false`       | `true`, `false`                                             | **View → Word Wrap**                           |
 | `trimTrailingWhitespace` | `false`      | `true`, `false`                                             |                                                |
 | `columnGuides`          | `[]`          | Integer column widths, such as `[80, 120]`                  |                                                |
@@ -115,6 +116,7 @@ takes its default.
 | `diffSyncScroll`        | `true`        | `true`, `false`                                                | A diff's **Synchronized Scrolling** menu   |
 | `diffAlignedRows`       | `true`        | `true`, `false`                                                | A diff's **Layout** menu                   |
 | `mergeAutoApply`        | `true`        | `true`, `false`                                                | **Apply Automatically** in a merge's menu  |
+| `mergeStyle`            | `""`          | `""` (VS Code style, with inline actions and a merge editor), `"vscode"`, `"classic"` (the three-column merge view) | **Settings → Diffs and Merges** |
 | `explorerCompactFolders` | `false`     | `true`, `false`                                                | **View → Compact Folders**                 |
 | `scmTree`               | `false`       | `true`, `false`                                             | **View as Tree** in Source Control's menu      |
 | `scmAllBranches`        | `false`       | `true`, `false`                                             | **Show All Branches** in Source Control's menu |

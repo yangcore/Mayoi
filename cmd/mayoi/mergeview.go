@@ -49,6 +49,35 @@ type mergeView struct {
 	// is written to, which no one stages.
 	files *mergeSources
 
+	// vscode is the fork's VS Code-style conflict view: incoming and
+	// current above, the result below. start is the result it opened
+	// with, and splitX and splitY the shares of its splitters; combine
+	// holds the lines each conflict combines to, when it can.
+	vscode      bool
+	start       string
+	splitX      float32
+	splitY      float32
+	stacked     bool
+	combineText [][]string
+	combineOK   []bool
+	oursShort   string
+	theirsShort string
+	vsPairs     []linediff.Hunk
+	// showBase has the input panes show the common version, and
+	// showNonConflicts shows the changes no conflict holds in them. The
+	// word spans are the words each side changed, by line, which paint
+	// brighter than the lines around them.
+	showBase         bool
+	showNonConflicts bool
+	baseBuf          *ui.TextBuffer
+	baseHL           *highlight.Highlighter
+	wordSpans        [2]map[int][]linediff.Span
+	baseWordSpans    map[int][]linediff.Span
+	// align is the room each input pane gives the lines the other has and
+	// it lacks, above the line after them: the panes stand at the same
+	// lines, as the merge editor's blank, hatched rows do.
+	align [2]map[int]float32
+
 	// sides are who ours and theirs are, as the command stopped for the
 	// conflict names them; loaded once the versions and the conflicts are
 	// read.
@@ -120,18 +149,24 @@ type mergeView struct {
 // scrolling, how wide its widest line was, where it laid its lines out
 // as they wrap, and the colors of the tokens in view.
 type paneScroll struct {
-	scroll, hscroll     ui.ScrollState
-	viewH               float32
-	widest              int
-	wideVer             uint64
-	colors              colorCache
-	lines               ui.TextLines
-	laidVer             uint64  // the version the wrapping lines were laid out at
-	laidW               float32 // the width they were laid out for
-	laidFont            codeFont
-	laidFrom, laidTo    int  // the lines measured so far, sweeping outward
-	sweeping            bool // until every line stands measured at this width
-	viewFirst, viewLast int  // the lines in view, as the last frame drew them
+	scroll, hscroll  ui.ScrollState
+	viewH            float32
+	widest           int
+	wideVer          uint64
+	colors           colorCache
+	lines            ui.TextLines
+	laidVer          uint64  // the version the wrapping lines were laid out at
+	laidW            float32 // the width they were laid out for
+	laidFont         codeFont
+	laidFrom, laidTo int  // the lines measured so far, sweeping outward
+	sweeping         bool // until every line stands measured at this width
+	// gaps is the room the VS Code style's pane gives the rows above its
+	// conflicts.
+	gaps map[int]float32
+	// topSet is whether the pane's read-only text was put at its start: a
+	// new text area puts its caret at the end.
+	topSet              bool
+	viewFirst, viewLast int // the lines in view, as the last frame drew them
 }
 
 // oursLabel is what the pane of ours says it is.
@@ -488,6 +523,10 @@ func (v *mergeView) stop() {
 		v.theirsHL.Close()
 		v.theirsHL = nil
 	}
+	if v.baseHL != nil {
+		v.baseHL.Close()
+		v.baseHL = nil
+	}
 	if v.doc != nil {
 		v.ed.release()
 		if len(v.doc.views) == 0 {
@@ -606,6 +645,10 @@ func (a *app) takeMergeVersions(v *mergeView, base, ours, theirs git.Stage, ours
 // the conflict, or what the file has on disk when the work tree holds a
 // result of the merge saved before, without the markers of a conflict.
 func (a *app) makeMergeResult(v *mergeView, data []byte, diskErr error) {
+	if v.vscode {
+		a.makeVSCodeMergeResult(v, data, diskErr)
+		return
+	}
 	text := v.base
 	fresh := true
 	start := ""

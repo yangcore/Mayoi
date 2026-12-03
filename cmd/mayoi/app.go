@@ -1068,7 +1068,8 @@ func (a *app) windowTitle() string {
 	parts := []string{}
 	if t := a.activeTab(); t != nil {
 		name := t.name()
-		if t.ed != nil && t.ed.dirty() {
+		if t.ed != nil && t.ed.dirty() ||
+			t.merge != nil && t.merge.doc != nil && t.merge.doc.dirty() {
 			name = "● " + name
 		}
 		parts = append(parts, name)

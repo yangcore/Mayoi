@@ -64,7 +64,11 @@ func (a *app) mergeViewUI(c *ui.Context, v *mergeView) {
 			v.panes[1].scroll.Focus(c)
 		}
 	}
-	a.syncMergePanes(v)
+	a.syncVSOrClassicPanes(v)
+	if v.vscode {
+		a.mergeVSCodeUI(c, v)
+		return
+	}
 	ui.Column(c).Fill().Background(p.editor).Children(func() {
 		a.mergeHead(c, v)
 		a.mergeActions(c, v)
@@ -891,9 +895,18 @@ func textXOf(f codeFont, widest int) float32 {
 // row of its own each as the lines do not wrap, or where the pane laid
 // them out as they do — an editor's geometry over the pane's lines.
 func (a *app) mergeGeometry(v *mergeView, k int) geometry {
-	g := geometry{lineH: a.font.lineH, n: v.paneLineCount(k)}
+	n := v.paneLineCount(k)
+	if v.vscode {
+		n = v.vsPaneLineCount(k)
+	}
+	g := geometry{lineH: a.font.lineH, n: n}
 	if a.wrapsMerge(v) {
 		g.lines = &v.panes[k].lines
+	} else if v.vscode && len(v.panes[k].gaps) > 0 {
+		g.folds = &v.panes[k].lines
+	}
+	if v.vscode {
+		g.gaps = v.panes[k].gaps
 	}
 	return g
 }

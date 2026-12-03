@@ -6,6 +6,15 @@ needs a `## <version>` section here, or its build fails.
 ## Unreleased
 
 - A quote in the text of a Vue template no longer stops the highlighting that follows it.
+- `codePreview` opens a file chosen in the Explorer in a preview tab, or every file in a tab of its own.
+- Conflicted files open as text, with accept actions above each conflict.
+- **Resolve in Merge Editor** opens incoming and current above a result, as VS Code does.
+- The merge editor accepts, combines, ignores and resets each conflict, and counts the rest.
+- **Previous Conflict** and **Next Conflict** step through a conflicted file and its merge editor.
+- The merge editor shows the base, the changes no conflict holds, and the words that changed.
+- The two sides of a merge stand at the same lines, with blank hatched rows where one has more.
+- Marks along the scroll bar and the gutter show where each conflict stands.
+- `mergeStyle` switches between the VS Code style and the classic merge view.
 - Plugin webviews show their page on Windows, instead of the plugin folder's file list.
 - **Write Commit Message with AI** can use your own OpenAI-compatible endpoint, without signing in to Mon.
 - Diffs remember **Show Full Files**, and `diffFullFiles` sets it for every diff, whole or folded.

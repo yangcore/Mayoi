@@ -79,6 +79,9 @@ func (a *app) mergeResolvedCount() (resolved, total int) {
 // record of the repository, which has them back after the app starts
 // anew.
 func (a *app) noteMergeResolved(path string) {
+	if i := a.docIndex(path); i >= 0 {
+		a.docs[i].merging = false
+	}
 	if st := a.git.status; st != nil && st.Op != "" {
 		if st.Op != a.git.mergeDoneOp {
 			a.git.mergeDone, a.git.mergeDoneOp = map[string]bool{}, st.Op
@@ -162,7 +165,7 @@ func (a *app) closeConflicts() {
 func (a *app) chooseMergeFile(f mergeFile) {
 	if !f.resolved {
 		a.closeConflicts()
-		a.openMerge(f.path, true)
+		a.openConflict(f.path, true)
 		return
 	}
 	a.closeConflicts()

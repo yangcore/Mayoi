@@ -158,4 +158,5 @@ func (a *app) codeLensButtons(c *ui.Context, d *editor, line int) {
 			}
 		}
 	}
+	a.conflictLensButtons(c, d, line)
 }

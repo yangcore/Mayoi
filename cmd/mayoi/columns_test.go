@@ -1020,6 +1020,38 @@ func TestSaveKeepsThePreviewTab(t *testing.T) {
 	}
 }
 
+func TestCodePreviewOff(t *testing.T) {
+	hs := newHarness(t, true)
+	a := hs.a
+	a.previewFile(hs.path("main.go"))
+	hs.settle()
+	if !a.activeTab().transient {
+		t.Fatal("main.go is not a preview")
+	}
+	// With the preview off, the tab it made stays, and each file gets a
+	// tab of its own.
+	a.settings.CodePreview = false
+	a.previewFile(hs.path("README.md"))
+	hs.settle()
+	col := a.column()
+	if got := tabNames(col); got != "main.go README.md" {
+		t.Fatalf("tabs %q", got)
+	}
+	for _, tab := range col.tabs {
+		if tab.transient {
+			t.Fatalf("a tab stands a preview: %q", tabNames(col))
+		}
+	}
+	a.previewFile(hs.path("go.mod"))
+	hs.settle()
+	if got := tabNames(col); got != "main.go README.md go.mod" {
+		t.Fatalf("tabs %q", got)
+	}
+	if tab := col.tab(); tab.path() != hs.path("go.mod") || tab.transient {
+		t.Fatalf("the file chosen is not a tab of its own: %q", tabNames(col))
+	}
+}
+
 func TestPinnedTabs(t *testing.T) {
 	hs := newHarness(t, true)
 	a := hs.a

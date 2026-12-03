@@ -1135,7 +1135,7 @@ func (a *gitContext) scmFile(c *ui.Context, r scmRow, action *func()) {
 				}
 			case groupMerge:
 				if a.app.smallButton(c, iconMerge, locales.MergeSolveConflicts()) {
-					*action = func() { a.app.openMerge(e.Path, true) }
+					*action = func() { a.app.openMergeForStyle(e.Path, true) }
 				}
 			default:
 				if r.group != groupMerge && !e.Submodule() && a.app.smallButton(c, iconUndo, locales.DiscardChangesEllipsis()) {
@@ -1828,7 +1828,7 @@ func (a *gitContext) scmFileMenu(m *ui.Menu, r scmRow, action *func()) {
 		*action = func() { a.openChange(r, true) }
 	}
 	if r.group == groupMerge && m.Item(locales.MergeSolveConflicts()).Chosen() {
-		*action = func() { a.app.openMerge(e.Path, true) }
+		*action = func() { a.app.openMergeForStyle(e.Path, true) }
 	}
 	if m.Item(openLabel(e)).Disabled(e.Letter() == 'D' && r.group != groupStaged).Chosen() {
 		*action = func() { a.app.openPath(e.Path, true) }
@@ -2004,7 +2004,7 @@ func (a *gitContext) chooseScmFile(f *diffFile) {
 func (a *gitContext) openChange(r scmRow, focus bool) {
 	switch r.group {
 	case groupMerge:
-		a.app.openMerge(r.e.Path, focus)
+		a.app.openConflict(r.e.Path, focus)
 	case groupStaged:
 		a.showChanges(diffTarget{path: r.e.Path, base: diffStaged}, focus)
 	default:

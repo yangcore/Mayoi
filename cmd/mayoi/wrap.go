@@ -99,6 +99,7 @@ func (a *app) geometry(d *editor, n int) geometry {
 		}
 		a.codeLensGaps(d, g)
 	}
+	a.conflictGaps(d, &g)
 	return g
 }
 

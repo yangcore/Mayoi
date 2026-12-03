@@ -7656,6 +7656,520 @@ func (msgs Messages) MenuView() string {
 	return Catalog.Format(msgs.locale, "menuView", nil)
 }
 
+// ConflictAcceptBoth says "Keep Both Changes"
+// in the language the app shows.
+func ConflictAcceptBoth() string { return In(i18n.Locale()).ConflictAcceptBoth() }
+
+// ConflictAcceptBoth says "Keep Both Changes"
+// in the language of msgs.
+func (msgs Messages) ConflictAcceptBoth() string {
+	return Catalog.Format(msgs.locale, "conflictAcceptBoth", nil)
+}
+
+// ConflictAcceptCurrent says "Accept Current Change"
+// in the language the app shows.
+func ConflictAcceptCurrent() string { return In(i18n.Locale()).ConflictAcceptCurrent() }
+
+// ConflictAcceptCurrent says "Accept Current Change"
+// in the language of msgs.
+func (msgs Messages) ConflictAcceptCurrent() string {
+	return Catalog.Format(msgs.locale, "conflictAcceptCurrent", nil)
+}
+
+// ConflictAcceptIncoming says "Accept Incoming Change"
+// in the language the app shows.
+func ConflictAcceptIncoming() string { return In(i18n.Locale()).ConflictAcceptIncoming() }
+
+// ConflictAcceptIncoming says "Accept Incoming Change"
+// in the language of msgs.
+func (msgs Messages) ConflictAcceptIncoming() string {
+	return Catalog.Format(msgs.locale, "conflictAcceptIncoming", nil)
+}
+
+// ConflictCompare says "Compare Changes"
+// in the language the app shows.
+func ConflictCompare() string { return In(i18n.Locale()).ConflictCompare() }
+
+// ConflictCompare says "Compare Changes"
+// in the language of msgs.
+func (msgs Messages) ConflictCompare() string {
+	return Catalog.Format(msgs.locale, "conflictCompare", nil)
+}
+
+// ConflictNext says "Next Conflict"
+// in the language the app shows.
+func ConflictNext() string { return In(i18n.Locale()).ConflictNext() }
+
+// ConflictNext says "Next Conflict"
+// in the language of msgs.
+func (msgs Messages) ConflictNext() string {
+	return Catalog.Format(msgs.locale, "conflictNext", nil)
+}
+
+// ConflictPrev says "Previous Conflict"
+// in the language the app shows.
+func ConflictPrev() string { return In(i18n.Locale()).ConflictPrev() }
+
+// ConflictPrev says "Previous Conflict"
+// in the language of msgs.
+func (msgs Messages) ConflictPrev() string {
+	return Catalog.Format(msgs.locale, "conflictPrev", nil)
+}
+
+// ConflictCurrentSuffix says "(Current Change)"
+// in the language the app shows.
+func ConflictCurrentSuffix() string { return In(i18n.Locale()).ConflictCurrentSuffix() }
+
+// ConflictCurrentSuffix says "(Current Change)"
+// in the language of msgs.
+func (msgs Messages) ConflictCurrentSuffix() string {
+	return Catalog.Format(msgs.locale, "conflictCurrentSuffix", nil)
+}
+
+// ConflictIncomingSuffix says "(Incoming Change)"
+// in the language the app shows.
+func ConflictIncomingSuffix() string { return In(i18n.Locale()).ConflictIncomingSuffix() }
+
+// ConflictIncomingSuffix says "(Incoming Change)"
+// in the language of msgs.
+func (msgs Messages) ConflictIncomingSuffix() string {
+	return Catalog.Format(msgs.locale, "conflictIncomingSuffix", nil)
+}
+
+// ConflictMergingTab says "Merging: {name}"
+// in the language the app shows.
+func ConflictMergingTab(name string) string { return In(i18n.Locale()).ConflictMergingTab(name) }
+
+// ConflictMergingTab says "Merging: {name}"
+// in the language of msgs.
+func (msgs Messages) ConflictMergingTab(name string) string {
+	return Catalog.Format(msgs.locale, "conflictMergingTab", map[string]any{"name": name})
+}
+
+// ConflictResolveInMergeEditor says "Resolve in Merge Editor"
+// in the language the app shows.
+func ConflictResolveInMergeEditor() string { return In(i18n.Locale()).ConflictResolveInMergeEditor() }
+
+// ConflictResolveInMergeEditor says "Resolve in Merge Editor"
+// in the language of msgs.
+func (msgs Messages) ConflictResolveInMergeEditor() string {
+	return Catalog.Format(msgs.locale, "conflictResolveInMergeEditor", nil)
+}
+
+// MergeVSAcceptAllCurrent says "Accept All Current"
+// in the language the app shows.
+func MergeVSAcceptAllCurrent() string { return In(i18n.Locale()).MergeVSAcceptAllCurrent() }
+
+// MergeVSAcceptAllCurrent says "Accept All Current"
+// in the language of msgs.
+func (msgs Messages) MergeVSAcceptAllCurrent() string {
+	return Catalog.Format(msgs.locale, "mergeVSAcceptAllCurrent", nil)
+}
+
+// MergeVSAcceptAllIncoming says "Accept All Incoming"
+// in the language the app shows.
+func MergeVSAcceptAllIncoming() string { return In(i18n.Locale()).MergeVSAcceptAllIncoming() }
+
+// MergeVSAcceptAllIncoming says "Accept All Incoming"
+// in the language of msgs.
+func (msgs Messages) MergeVSAcceptAllIncoming() string {
+	return Catalog.Format(msgs.locale, "mergeVSAcceptAllIncoming", nil)
+}
+
+// MergeVSAcceptCombination says "Accept Combination ({priority})"
+// in the language the app shows.
+func MergeVSAcceptCombination(priority string) string {
+	return In(i18n.Locale()).MergeVSAcceptCombination(priority)
+}
+
+// MergeVSAcceptCombination says "Accept Combination ({priority})"
+// in the language of msgs.
+func (msgs Messages) MergeVSAcceptCombination(priority string) string {
+	return Catalog.Format(msgs.locale, "mergeVSAcceptCombination", map[string]any{"priority": priority})
+}
+
+// MergeVSAcceptCurrent says "Accept Current"
+// in the language the app shows.
+func MergeVSAcceptCurrent() string { return In(i18n.Locale()).MergeVSAcceptCurrent() }
+
+// MergeVSAcceptCurrent says "Accept Current"
+// in the language of msgs.
+func (msgs Messages) MergeVSAcceptCurrent() string {
+	return Catalog.Format(msgs.locale, "mergeVSAcceptCurrent", nil)
+}
+
+// MergeVSAcceptIncoming says "Accept Incoming"
+// in the language the app shows.
+func MergeVSAcceptIncoming() string { return In(i18n.Locale()).MergeVSAcceptIncoming() }
+
+// MergeVSAcceptIncoming says "Accept Incoming"
+// in the language of msgs.
+func (msgs Messages) MergeVSAcceptIncoming() string {
+	return Catalog.Format(msgs.locale, "mergeVSAcceptIncoming", nil)
+}
+
+// MergeVSAllResolved says "All conflicts resolved"
+// in the language the app shows.
+func MergeVSAllResolved() string { return In(i18n.Locale()).MergeVSAllResolved() }
+
+// MergeVSAllResolved says "All conflicts resolved"
+// in the language of msgs.
+func (msgs Messages) MergeVSAllResolved() string {
+	return Catalog.Format(msgs.locale, "mergeVSAllResolved", nil)
+}
+
+// MergeVSBasePane says "BASE"
+// in the language the app shows.
+func MergeVSBasePane() string { return In(i18n.Locale()).MergeVSBasePane() }
+
+// MergeVSBasePane says "BASE"
+// in the language of msgs.
+func (msgs Messages) MergeVSBasePane() string {
+	return Catalog.Format(msgs.locale, "mergeVSBasePane", nil)
+}
+
+// MergeVSCompareBase says "Compare with Base"
+// in the language the app shows.
+func MergeVSCompareBase() string { return In(i18n.Locale()).MergeVSCompareBase() }
+
+// MergeVSCompareBase says "Compare with Base"
+// in the language of msgs.
+func (msgs Messages) MergeVSCompareBase() string {
+	return Catalog.Format(msgs.locale, "mergeVSCompareBase", nil)
+}
+
+// MergeVSComplete says "Complete Merge"
+// in the language the app shows.
+func MergeVSComplete() string { return In(i18n.Locale()).MergeVSComplete() }
+
+// MergeVSComplete says "Complete Merge"
+// in the language of msgs.
+func (msgs Messages) MergeVSComplete() string {
+	return Catalog.Format(msgs.locale, "mergeVSComplete", nil)
+}
+
+// MergeVSConflictsLeft says "{count, plural, one {# conflict remaining} other {# conflicts remaining}}"
+// in the language the app shows.
+func MergeVSConflictsLeft(count int) string { return In(i18n.Locale()).MergeVSConflictsLeft(count) }
+
+// MergeVSConflictsLeft says "{count, plural, one {# conflict remaining} other {# conflicts remaining}}"
+// in the language of msgs.
+func (msgs Messages) MergeVSConflictsLeft(count int) string {
+	return Catalog.Format(msgs.locale, "mergeVSConflictsLeft", map[string]any{"count": count})
+}
+
+// MergeVSConflictIndex says "Conflict {index} of {total}"
+// in the language the app shows.
+func MergeVSConflictIndex(index string, total string) string {
+	return In(i18n.Locale()).MergeVSConflictIndex(index, total)
+}
+
+// MergeVSConflictIndex says "Conflict {index} of {total}"
+// in the language of msgs.
+func (msgs Messages) MergeVSConflictIndex(index string, total string) string {
+	return Catalog.Format(msgs.locale, "mergeVSConflictIndex", map[string]any{"index": index, "total": total})
+}
+
+// MergeVSCurrentPane says "CURRENT {name}"
+// in the language the app shows.
+func MergeVSCurrentPane(name string) string { return In(i18n.Locale()).MergeVSCurrentPane(name) }
+
+// MergeVSCurrentPane says "CURRENT {name}"
+// in the language of msgs.
+func (msgs Messages) MergeVSCurrentPane(name string) string {
+	return Catalog.Format(msgs.locale, "mergeVSCurrentPane", map[string]any{"name": name})
+}
+
+// MergeVSHideBase says "Hide Base"
+// in the language the app shows.
+func MergeVSHideBase() string { return In(i18n.Locale()).MergeVSHideBase() }
+
+// MergeVSHideBase says "Hide Base"
+// in the language of msgs.
+func (msgs Messages) MergeVSHideBase() string {
+	return Catalog.Format(msgs.locale, "mergeVSHideBase", nil)
+}
+
+// MergeVSHideNonConflicts says "Hide Non-Conflicting Changes"
+// in the language the app shows.
+func MergeVSHideNonConflicts() string { return In(i18n.Locale()).MergeVSHideNonConflicts() }
+
+// MergeVSHideNonConflicts says "Hide Non-Conflicting Changes"
+// in the language of msgs.
+func (msgs Messages) MergeVSHideNonConflicts() string {
+	return Catalog.Format(msgs.locale, "mergeVSHideNonConflicts", nil)
+}
+
+// MergeVSIgnore says "Ignore"
+// in the language the app shows.
+func MergeVSIgnore() string { return In(i18n.Locale()).MergeVSIgnore() }
+
+// MergeVSIgnore says "Ignore"
+// in the language of msgs.
+func (msgs Messages) MergeVSIgnore() string {
+	return Catalog.Format(msgs.locale, "mergeVSIgnore", nil)
+}
+
+// MergeVSIgnoreChange says "Ignore Change"
+// in the language the app shows.
+func MergeVSIgnoreChange() string { return In(i18n.Locale()).MergeVSIgnoreChange() }
+
+// MergeVSIgnoreChange says "Ignore Change"
+// in the language of msgs.
+func (msgs Messages) MergeVSIgnoreChange() string {
+	return Catalog.Format(msgs.locale, "mergeVSIgnoreChange", nil)
+}
+
+// MergeVSIgnoreAllCurrent says "Ignore All Current"
+// in the language the app shows.
+func MergeVSIgnoreAllCurrent() string { return In(i18n.Locale()).MergeVSIgnoreAllCurrent() }
+
+// MergeVSIgnoreAllCurrent says "Ignore All Current"
+// in the language of msgs.
+func (msgs Messages) MergeVSIgnoreAllCurrent() string {
+	return Catalog.Format(msgs.locale, "mergeVSIgnoreAllCurrent", nil)
+}
+
+// MergeVSIgnoreAllIncoming says "Ignore All Incoming"
+// in the language the app shows.
+func MergeVSIgnoreAllIncoming() string { return In(i18n.Locale()).MergeVSIgnoreAllIncoming() }
+
+// MergeVSIgnoreAllIncoming says "Ignore All Incoming"
+// in the language of msgs.
+func (msgs Messages) MergeVSIgnoreAllIncoming() string {
+	return Catalog.Format(msgs.locale, "mergeVSIgnoreAllIncoming", nil)
+}
+
+// MergeVSIncomingPane says "INCOMING {name}"
+// in the language the app shows.
+func MergeVSIncomingPane(name string) string { return In(i18n.Locale()).MergeVSIncomingPane(name) }
+
+// MergeVSIncomingPane says "INCOMING {name}"
+// in the language of msgs.
+func (msgs Messages) MergeVSIncomingPane(name string) string {
+	return Catalog.Format(msgs.locale, "mergeVSIncomingPane", map[string]any{"name": name})
+}
+
+// MergeVSNoChanges says "No changes accepted yet"
+// in the language the app shows.
+func MergeVSNoChanges() string { return In(i18n.Locale()).MergeVSNoChanges() }
+
+// MergeVSNoChanges says "No changes accepted yet"
+// in the language of msgs.
+func (msgs Messages) MergeVSNoChanges() string {
+	return Catalog.Format(msgs.locale, "mergeVSNoChanges", nil)
+}
+
+// MergeVSOpenFile says "Open File"
+// in the language the app shows.
+func MergeVSOpenFile() string { return In(i18n.Locale()).MergeVSOpenFile() }
+
+// MergeVSOpenFile says "Open File"
+// in the language of msgs.
+func (msgs Messages) MergeVSOpenFile() string {
+	return Catalog.Format(msgs.locale, "mergeVSOpenFile", nil)
+}
+
+// MergeVSPriorityCurrent says "Current First"
+// in the language the app shows.
+func MergeVSPriorityCurrent() string { return In(i18n.Locale()).MergeVSPriorityCurrent() }
+
+// MergeVSPriorityCurrent says "Current First"
+// in the language of msgs.
+func (msgs Messages) MergeVSPriorityCurrent() string {
+	return Catalog.Format(msgs.locale, "mergeVSPriorityCurrent", nil)
+}
+
+// MergeVSPriorityIncoming says "Incoming First"
+// in the language the app shows.
+func MergeVSPriorityIncoming() string { return In(i18n.Locale()).MergeVSPriorityIncoming() }
+
+// MergeVSPriorityIncoming says "Incoming First"
+// in the language of msgs.
+func (msgs Messages) MergeVSPriorityIncoming() string {
+	return Catalog.Format(msgs.locale, "mergeVSPriorityIncoming", nil)
+}
+
+// MergeVSResetRegion says "Reset"
+// in the language the app shows.
+func MergeVSResetRegion() string { return In(i18n.Locale()).MergeVSResetRegion() }
+
+// MergeVSResetRegion says "Reset"
+// in the language of msgs.
+func (msgs Messages) MergeVSResetRegion() string {
+	return Catalog.Format(msgs.locale, "mergeVSResetRegion", nil)
+}
+
+// MergeVSResetResult says "Reset Result"
+// in the language the app shows.
+func MergeVSResetResult() string { return In(i18n.Locale()).MergeVSResetResult() }
+
+// MergeVSResetResult says "Reset Result"
+// in the language of msgs.
+func (msgs Messages) MergeVSResetResult() string {
+	return Catalog.Format(msgs.locale, "mergeVSResetResult", nil)
+}
+
+// MergeVSResultPane says "RESULT · {name}"
+// in the language the app shows.
+func MergeVSResultPane(name string) string { return In(i18n.Locale()).MergeVSResultPane(name) }
+
+// MergeVSResultPane says "RESULT · {name}"
+// in the language of msgs.
+func (msgs Messages) MergeVSResultPane(name string) string {
+	return Catalog.Format(msgs.locale, "mergeVSResultPane", map[string]any{"name": name})
+}
+
+// MergeVSShowBase says "Show Base"
+// in the language the app shows.
+func MergeVSShowBase() string { return In(i18n.Locale()).MergeVSShowBase() }
+
+// MergeVSShowBase says "Show Base"
+// in the language of msgs.
+func (msgs Messages) MergeVSShowBase() string {
+	return Catalog.Format(msgs.locale, "mergeVSShowBase", nil)
+}
+
+// MergeVSShowNonConflicts says "Show Non-Conflicting Changes"
+// in the language the app shows.
+func MergeVSShowNonConflicts() string { return In(i18n.Locale()).MergeVSShowNonConflicts() }
+
+// MergeVSShowNonConflicts says "Show Non-Conflicting Changes"
+// in the language of msgs.
+func (msgs Messages) MergeVSShowNonConflicts() string {
+	return Catalog.Format(msgs.locale, "mergeVSShowNonConflicts", nil)
+}
+
+// MergeVSStateBoth says "Accepted Both"
+// in the language the app shows.
+func MergeVSStateBoth() string { return In(i18n.Locale()).MergeVSStateBoth() }
+
+// MergeVSStateBoth says "Accepted Both"
+// in the language of msgs.
+func (msgs Messages) MergeVSStateBoth() string {
+	return Catalog.Format(msgs.locale, "mergeVSStateBoth", nil)
+}
+
+// MergeVSStateCurrent says "Accepted Current"
+// in the language the app shows.
+func MergeVSStateCurrent() string { return In(i18n.Locale()).MergeVSStateCurrent() }
+
+// MergeVSStateCurrent says "Accepted Current"
+// in the language of msgs.
+func (msgs Messages) MergeVSStateCurrent() string {
+	return Catalog.Format(msgs.locale, "mergeVSStateCurrent", nil)
+}
+
+// MergeVSStateEdited says "Edited"
+// in the language the app shows.
+func MergeVSStateEdited() string { return In(i18n.Locale()).MergeVSStateEdited() }
+
+// MergeVSStateEdited says "Edited"
+// in the language of msgs.
+func (msgs Messages) MergeVSStateEdited() string {
+	return Catalog.Format(msgs.locale, "mergeVSStateEdited", nil)
+}
+
+// MergeVSStateIgnored says "Ignored"
+// in the language the app shows.
+func MergeVSStateIgnored() string { return In(i18n.Locale()).MergeVSStateIgnored() }
+
+// MergeVSStateIgnored says "Ignored"
+// in the language of msgs.
+func (msgs Messages) MergeVSStateIgnored() string {
+	return Catalog.Format(msgs.locale, "mergeVSStateIgnored", nil)
+}
+
+// MergeVSStateIncoming says "Accepted Incoming"
+// in the language the app shows.
+func MergeVSStateIncoming() string { return In(i18n.Locale()).MergeVSStateIncoming() }
+
+// MergeVSStateIncoming says "Accepted Incoming"
+// in the language of msgs.
+func (msgs Messages) MergeVSStateIncoming() string {
+	return Catalog.Format(msgs.locale, "mergeVSStateIncoming", nil)
+}
+
+// MergeVSSwitchLayout says "Switch Layout"
+// in the language the app shows.
+func MergeVSSwitchLayout() string { return In(i18n.Locale()).MergeVSSwitchLayout() }
+
+// MergeVSSwitchLayout says "Switch Layout"
+// in the language of msgs.
+func (msgs Messages) MergeVSSwitchLayout() string {
+	return Catalog.Format(msgs.locale, "mergeVSSwitchLayout", nil)
+}
+
+// PrefDescMergeStyle says "How a file in conflict opens: the VS Code-style merge editor, with inline accept actions, or the classic three-column…"
+// in the language the app shows.
+func PrefDescMergeStyle() string { return In(i18n.Locale()).PrefDescMergeStyle() }
+
+// PrefDescMergeStyle says "How a file in conflict opens: the VS Code-style merge editor, with inline accept actions, or the classic three-column…"
+// in the language of msgs.
+func (msgs Messages) PrefDescMergeStyle() string {
+	return Catalog.Format(msgs.locale, "prefDescMergeStyle", nil)
+}
+
+// PrefDescCodePreview says "Opens a file chosen in the Explorer in a preview tab, which the next file replaces. Off, every file opens a tab of it…"
+// in the language the app shows.
+func PrefDescCodePreview() string { return In(i18n.Locale()).PrefDescCodePreview() }
+
+// PrefDescCodePreview says "Opens a file chosen in the Explorer in a preview tab, which the next file replaces. Off, every file opens a tab of it…"
+// in the language of msgs.
+func (msgs Messages) PrefDescCodePreview() string {
+	return Catalog.Format(msgs.locale, "prefDescCodePreview", nil)
+}
+
+// PrefTitleCodePreview says "Code Preview"
+// in the language the app shows.
+func PrefTitleCodePreview() string { return In(i18n.Locale()).PrefTitleCodePreview() }
+
+// PrefTitleCodePreview says "Code Preview"
+// in the language of msgs.
+func (msgs Messages) PrefTitleCodePreview() string {
+	return Catalog.Format(msgs.locale, "prefTitleCodePreview", nil)
+}
+
+// PrefDefaultMergeStyle says "VS Code style (default)"
+// in the language the app shows.
+func PrefDefaultMergeStyle() string { return In(i18n.Locale()).PrefDefaultMergeStyle() }
+
+// PrefDefaultMergeStyle says "VS Code style (default)"
+// in the language of msgs.
+func (msgs Messages) PrefDefaultMergeStyle() string {
+	return Catalog.Format(msgs.locale, "prefDefaultMergeStyle", nil)
+}
+
+// PrefOptMergeStyleClassic says "Classic merge view"
+// in the language the app shows.
+func PrefOptMergeStyleClassic() string { return In(i18n.Locale()).PrefOptMergeStyleClassic() }
+
+// PrefOptMergeStyleClassic says "Classic merge view"
+// in the language of msgs.
+func (msgs Messages) PrefOptMergeStyleClassic() string {
+	return Catalog.Format(msgs.locale, "prefOptMergeStyleClassic", nil)
+}
+
+// PrefOptMergeStyleVscode says "VS Code style"
+// in the language the app shows.
+func PrefOptMergeStyleVscode() string { return In(i18n.Locale()).PrefOptMergeStyleVscode() }
+
+// PrefOptMergeStyleVscode says "VS Code style"
+// in the language of msgs.
+func (msgs Messages) PrefOptMergeStyleVscode() string {
+	return Catalog.Format(msgs.locale, "prefOptMergeStyleVscode", nil)
+}
+
+// PrefTitleMergeStyle says "Conflict Resolution"
+// in the language the app shows.
+func PrefTitleMergeStyle() string { return In(i18n.Locale()).PrefTitleMergeStyle() }
+
+// PrefTitleMergeStyle says "Conflict Resolution"
+// in the language of msgs.
+func (msgs Messages) PrefTitleMergeStyle() string {
+	return Catalog.Format(msgs.locale, "prefTitleMergeStyle", nil)
+}
+
 // MergeAcceptLeftTip says "Put ours' lines of the conflict in the result"
 // in the language the app shows.
 func MergeAcceptLeftTip() string { return In(i18n.Locale()).MergeAcceptLeftTip() }
