@@ -11,6 +11,43 @@ import (
 	"mayoi/locales"
 )
 
+func TestShowSourceControlShowsChanges(t *testing.T) {
+	hs := newHarness(t, true)
+	hs.gitRepo()
+	for i := 0; i < 40; i++ {
+		if err := os.WriteFile(hs.path(fmt.Sprintf("change-%d.txt", i)), []byte("change\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	hs.settleGit()
+	a := hs.a
+	a.showSourceControl()
+	hs.settle()
+	ctx := a.repository()
+	if ctx == nil {
+		t.Fatal("no repository")
+	}
+	rows := ctx.scmRows()
+	if len(rows) == 0 {
+		t.Fatal("no source control rows")
+	}
+	// Scrolled into the history, a switch to the view comes back to the
+	// changes at its top.
+	ctx.scm.row = len(rows) - 1
+	ctx.scm.list.ScrollTo(ctx.scm.row, ui.Start)
+	hs.settle()
+	if first, _ := ctx.scm.list.Visible(); first == 0 {
+		t.Fatal("the list does not scroll")
+	}
+	a.showExplorer()
+	hs.settle()
+	a.showSourceControl()
+	hs.settle()
+	if first, _ := ctx.scm.list.Visible(); first != 0 {
+		t.Errorf("the changes open at row %d, not the top", first)
+	}
+}
+
 func TestRepositoryHeaderRowTogglesChanges(t *testing.T) {
 	hs, sub, parent := submoduleHarness(t)
 	a := hs.a

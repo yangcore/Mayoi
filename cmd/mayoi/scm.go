@@ -2357,7 +2357,26 @@ func (a *app) showExplorer() {
 // showSourceControl shows the changes in the sidebar.
 func (a *app) showSourceControl() {
 	a.window.SidebarClosed, a.window.SidebarView = false, "git"
+	a.revealScmChanges()
 	a.settings.Changed()
+}
+
+// revealScmChanges brings the changes to the top of the source control
+// view, as a switch to it shows them, not where the history was left.
+func (a *app) revealScmChanges() {
+	if a.changeCount() == 0 {
+		return
+	}
+	contexts := a.rootRepositoryList()
+	if len(contexts) == 1 {
+		ctx := contexts[0]
+		ctx.scm.list.ScrollTo(0, ui.Start)
+		ctx.scm.row = -1
+		return
+	}
+	a.repositories.changes.ScrollTo(0, ui.Start)
+	a.repositories.row = -1
+	a.repositories.cursor = ""
 }
 
 // activePaths returns the file of the tab shown, to stage or unstage.
