@@ -20,7 +20,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # The Apple silicon runner pool is often full. An Intel macOS runner
+    # builds the same arm64 app and disk image, as Go needs no cgo here.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
