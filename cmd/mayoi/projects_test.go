@@ -10,6 +10,7 @@ import (
 	"image/png"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -158,6 +159,37 @@ func TestRailWidensToShowNames(t *testing.T) {
 	a.setRailWidth(1000)
 	if got := a.railWidth(); got != railMaxW {
 		t.Errorf("the rail widens to %v, past %v", got, railMaxW)
+	}
+}
+
+// The wide rail reads the branch of a project it does not show, rather
+// than showing it only once that project is clicked.
+func TestRailReadsBranchesNotShown(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("no git")
+	}
+	root, other := workspaceFixture(t), workspaceFixture(t)
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", other, "-c", "user.email=t@t", "-c", "user.name=t"}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	run("init", "-q", "-b", "rail-branch")
+	run("commit", "-q", "--allow-empty", "-m", "first")
+	_, hs, tt := railFixture(t, root, other)
+	if hs[1].a.started {
+		t.Fatal("the second project started")
+	}
+	hs[0].a.setRailWidth(170)
+	end := time.Now().Add(10 * time.Second)
+	for !tt.HasText("rail-branch") {
+		if time.Now().After(end) {
+			t.Fatalf("the wide rail shows no branch of the project not shown: %v", tt.Texts())
+		}
+		time.Sleep(10 * time.Millisecond)
+		step(tt)
 	}
 }
 

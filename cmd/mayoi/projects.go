@@ -96,6 +96,9 @@ type frame struct {
 	// railFiles tells that files from another app are over the rail
 	// around its squares, which would open them in the project shown.
 	railFiles bool
+	// railGit is what the rail read in the background of the work trees
+	// of the projects it has not started, for their tabs' branch lines.
+	railGit map[*desktop]railGit
 }
 
 // newFrame opens a window that shows h.
@@ -761,37 +764,6 @@ const (
 	railWideH  = 48
 )
 
-// railBranch is the branch a project has checked out and what its work
-// tree holds: "main", "main · 3 files", "main · 2↓ 1↑", and both. It is
-// "" outside a work tree, or before its status is read.
-func railBranch(a *app) string {
-	repo := a.repository()
-	if repo.git.status == nil {
-		return ""
-	}
-	name := repo.branch()
-	if name == "" {
-		return ""
-	}
-	line := name
-	if n := a.changeCount(); n > 0 {
-		line += " · " + locales.ScmCardFiles(n)
-	}
-	var sync []string
-	if st := repo.git.status; st != nil {
-		if st.Behind > 0 {
-			sync = append(sync, fmt.Sprintf("%d↓", st.Behind))
-		}
-		if st.Ahead > 0 {
-			sync = append(sync, fmt.Sprintf("%d↑", st.Ahead))
-		}
-	}
-	if len(sync) > 0 {
-		line += " · " + strings.Join(sync, " ")
-	}
-	return line
-}
-
 // railName is the name of the project of dir on the rail, and where its
 // folder is.
 func railName(dir string) (name, where string) {
@@ -1059,7 +1031,11 @@ func (f *frame) railTab(c *ui.Context, a *app, h *desktop, i int, label string) 
 					col = p.text
 				}
 				ui.Text(c, name).FontSize(12).FontWeight(500).TextColor(col).SingleLine().Shrink(1)
-				if line := railBranch(h.a); line != "" {
+				line := railBranch(h.a)
+				if line == "" {
+					line = f.railGitLine(a, h, dir)
+				}
+				if line != "" {
 					ui.Text(c, line).FontSize(10.5).TextColor(p.faint).SingleLine().Shrink(1)
 				}
 			})
