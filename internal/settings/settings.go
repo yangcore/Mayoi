@@ -536,8 +536,11 @@ type Layout struct {
 	SidebarView   string  `json:"sidebarView,omitempty"`
 	SidebarClosed bool    `json:"sidebarClosed,omitempty"`
 	SidebarWidth  float32 `json:"sidebarWidth,omitempty"`
-	PanelHeight   float32 `json:"panelHeight,omitempty"`
-	PanelWidth    float32 `json:"panelWidth,omitempty"`
+	// RailWidth is how wide the rail of project tabs is, which a drag on
+	// its edge sets: narrow for squares only, wider for their names too.
+	RailWidth   float32 `json:"railWidth,omitempty"`
+	PanelHeight float32 `json:"panelHeight,omitempty"`
+	PanelWidth  float32 `json:"panelWidth,omitempty"`
 	// CommitFilesOpen shows the panel of the files of a commit's tab, hidden
 	// at first, and CommitFilesWidth is how wide it is.
 	CommitFilesOpen  bool    `json:"commitFilesOpen,omitempty"`
@@ -548,13 +551,16 @@ type Layout struct {
 }
 
 // DefaultLayout is the layout of a first launch.
-var DefaultLayout = Layout{SidebarWidth: 248, PanelHeight: 260, PanelWidth: 400, CommitFilesWidth: 240}
+var DefaultLayout = Layout{SidebarWidth: 248, RailWidth: 48, PanelHeight: 260, PanelWidth: 400, CommitFilesWidth: 240}
 
 // Normalize keeps the layout in its bounds, as base has it where it has
 // none, as a session an older version kept.
 func (l *Layout) Normalize(base Layout) {
 	if l.SidebarWidth == 0 {
 		*l = base
+	}
+	if l.RailWidth == 0 {
+		l.RailWidth = base.RailWidth
 	}
 	if l.PanelWidth == 0 {
 		l.PanelWidth = base.PanelWidth
@@ -563,6 +569,7 @@ func (l *Layout) Normalize(base Layout) {
 		l.CommitFilesWidth = base.CommitFilesWidth
 	}
 	l.SidebarWidth = clamp(l.SidebarWidth, 160, 600)
+	l.RailWidth = clamp(l.RailWidth, 48, 240)
 	l.PanelWidth = clamp(l.PanelWidth, 160, 2000)
 	l.CommitFilesWidth = clamp(l.CommitFilesWidth, 140, 800)
 	l.PanelHeight = clamp(l.PanelHeight, 100, 2000)

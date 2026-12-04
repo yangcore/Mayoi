@@ -36,8 +36,37 @@ import (
 	"mayoi/locales"
 )
 
-// railW is the width of the rail of project tabs.
-const railW = 48
+// railW is the width of the rail of project tabs, and railMaxW the
+// widest a drag on its edge makes it.
+const (
+	railW    = 48
+	railMaxW = 240
+)
+
+// railWide reports whether the rail is dragged wider than its default,
+// where a tab shows its folder's name in place of the square of its
+// initials.
+func (a *app) railWide() bool { return a.railWidth() > railW }
+
+// railWidth is how wide the rail of project tabs is in a's window.
+func (a *app) railWidth() float32 {
+	w := a.window.RailWidth
+	if w == 0 {
+		w = railW
+	}
+	return clamp(w, railW, railMaxW)
+}
+
+// setRailWidth widens or narrows the rail of project tabs, which the next
+// start keeps.
+func (a *app) setRailWidth(w float32) {
+	w = clamp(w, railW, railMaxW)
+	if a.window.RailWidth == w {
+		return
+	}
+	a.window.RailWidth = w
+	a.settings.Changed()
+}
 
 // frame is a native window of the app. It shows one project, or with
 // project tabs several, one at a time, which the rail on its left
@@ -243,6 +272,10 @@ func (f *frame) view(c *ui.Context) {
 // add puts h at the end of the rail, without showing it.
 func (f *frame) add(h *desktop) {
 	h.f = f
+	if f.active != nil {
+		// The rail the window keeps its width from the project it shows.
+		h.a.window.RailWidth = f.active.a.window.RailWidth
+	}
 	f.tabs = append(f.tabs, h)
 	h.a.rail = func(c *ui.Context) { f.railView(c, h.a) }
 	if f.hasServices {
@@ -275,6 +308,12 @@ func (f *frame) activate(h *desktop) {
 		// Its frames stop: its tree learns it is idle from here.
 		if old.a.tree != nil {
 			old.a.tree.SetIdle(true)
+		}
+		// The rail is the window's, so it keeps the width the project
+		// shown gave it as another shows.
+		if h.a.window.RailWidth != old.a.window.RailWidth {
+			h.a.window.RailWidth = old.a.window.RailWidth
+			h.a.settings.Changed()
 		}
 	}
 	f.active = h
@@ -561,7 +600,7 @@ func (f *frame) railView(c *ui.Context, a *app) {
 		return
 	}
 	p := a.pal
-	rail := ui.Column(c.Key("rail")).Width(railW).Shrink(0).Background(railGround(p)).BorderWidth(0, 1, 0, 0).BorderColor(p.seam())
+	rail := ui.Column(c.Key("rail")).Width(a.railWidth()).Shrink(0).Background(railGround(p)).BorderWidth(0, 1, 0, 0).BorderColor(p.seam())
 	// Past the last square: at the end.
 	f.railDrop(rail, a, nil)
 	_, atEnd := ui.DragOver[railDrag](rail)
@@ -586,6 +625,7 @@ func (f *frame) railView(c *ui.Context, a *app) {
 				f.railAdd(c, a, folders)
 			})
 		})
+		a.splitter(c, edgeRight, func(d float32) { a.setRailWidth(a.railWidth() + d) })
 	})
 }
 
@@ -713,10 +753,44 @@ func (f *frame) move(h, before *desktop) {
 }
 
 // railSquare is the side of a project's square, and railRadius its corners.
+// railWideH is the height of a tab once the rail is wide: its folder's
+// name over its branch.
 const (
 	railSquare = 32
 	railRadius = 9
+	railWideH  = 48
 )
+
+// railBranch is the branch a project has checked out and what its work
+// tree holds: "main", "main · 3 files", "main · 2↓ 1↑", and both. It is
+// "" outside a work tree, or before its status is read.
+func railBranch(a *app) string {
+	repo := a.repository()
+	if repo.git.status == nil {
+		return ""
+	}
+	name := repo.branch()
+	if name == "" {
+		return ""
+	}
+	line := name
+	if n := a.changeCount(); n > 0 {
+		line += " · " + locales.ScmCardFiles(n)
+	}
+	var sync []string
+	if st := repo.git.status; st != nil {
+		if st.Behind > 0 {
+			sync = append(sync, fmt.Sprintf("%d↓", st.Behind))
+		}
+		if st.Ahead > 0 {
+			sync = append(sync, fmt.Sprintf("%d↑", st.Ahead))
+		}
+	}
+	if len(sync) > 0 {
+		line += " · " + strings.Join(sync, " ")
+	}
+	return line
+}
 
 // railName is the name of the project of dir on the rail, and where its
 // folder is.
@@ -804,7 +878,12 @@ func (f *frame) railTab(c *ui.Context, a *app, h *desktop, i int, label string) 
 	if dir != "" && h.needsLogoScan(dir, icon) {
 		f.scanProjectLogo(a, h, dir, icon)
 	}
-	b := ui.ButtonBase(c.Key(fmt.Sprintf("project-%d", h.a.window.ID))).Width(railW).Height(railSquare + 4).Shrink(0).
+	wide := a.railWide()
+	height := float32(railSquare + 4)
+	if wide {
+		height = railWideH
+	}
+	b := ui.ButtonBase(c.Key(fmt.Sprintf("project-%d", h.a.window.ID))).Width(a.railWidth()).Height(height).Shrink(0).
 		Label(name).Description(railDescription(where, work)).Drag(railDrag{h})
 	f.railTip(c, a, b, name, where, keys, dirty, work, alert, h.a.alertState, alertCol, conn, connCol)
 	f.railDrop(b, a, h)
@@ -894,40 +973,55 @@ func (f *frame) railTab(c *ui.Context, a *app, h *desktop, i int, label string) 
 		if dragged {
 			alpha = 0.4
 		}
-		pt.Fill(sq, col.Alpha(fill*alpha), railRadius)
-		if outline > 0.01 {
-			pt.Stroke(sq, col.Alpha(0.75*outline*alpha), railRadius, 1.25)
-		}
-		if drop > 0.01 {
-			// A picture dropped here would show in it.
-			pt.Fill(sq, p.accent.Alpha(0.14*drop), railRadius)
-			pt.Stroke(ui.Rect{X: sq.X - 2, Y: sq.Y - 2, W: sq.W + 4, H: sq.H + 4}, p.accent.Alpha(drop), railRadius+2, 1.5)
-		}
-		ink := col
-		if !on && !hovered {
-			ink = col.Mix(p.muted, 0.25)
-		}
-		if src := h.logoSrc; src != nil && own == "" && !dragged {
-			// Shrinking with the square as it is pressed.
-			ls := sq.W - 8
-			logo := ui.Rect{X: sq.X + (sq.W-ls)/2, Y: sq.Y + (sq.H-ls)/2, W: ls, H: ls}
-			pt.Clip(logo, 6, func() { pt.Image(src, logo, ui.Contain) })
+		// Wide, the tab is a row with the folder's name, in place of the
+		// square of its initials, and the dots keep to its right edge.
+		dotSq := sq
+		if wide {
+			dotSq = r
+			if fill > 0.01 {
+				pt.Fill(r, col.Alpha(fill*0.45*alpha), railRadius)
+			}
+			if drop > 0.01 {
+				// A picture dropped here would show in it.
+				pt.Fill(r, p.accent.Alpha(0.12*drop), railRadius)
+				pt.Stroke(ui.Rect{X: r.X + 1, Y: r.Y + 1, W: r.W - 2, H: r.H - 2}, p.accent.Alpha(drop), railRadius, 1.5)
+			}
 		} else {
-			paintLabel(pt, sq, label, 12, ink.Alpha(alpha))
-		}
-		if conn != "" {
-			// At the corner the dots leave, cut out as they are, the
-			// glyph of a server in the rail's ground.
-			d := ui.Rect{X: sq.X - 3, Y: sq.Y + sq.H - 10, W: 13, H: 13}
-			pt.Fill(ui.Rect{X: d.X - 2, Y: d.Y - 2, W: d.W + 4, H: d.H + 4}, ground, 8.5)
-			pt.Fill(d, connCol.Alpha(alpha), 6.5)
-			pt.Icon(iconServer, ui.Rect{X: d.X + 2.5, Y: d.Y + 2.5, W: 8, H: 8}, ground)
+			pt.Fill(sq, col.Alpha(fill*alpha), railRadius)
+			if outline > 0.01 {
+				pt.Stroke(sq, col.Alpha(0.75*outline*alpha), railRadius, 1.25)
+			}
+			if drop > 0.01 {
+				// A picture dropped here would show in it.
+				pt.Fill(sq, p.accent.Alpha(0.14*drop), railRadius)
+				pt.Stroke(ui.Rect{X: sq.X - 2, Y: sq.Y - 2, W: sq.W + 4, H: sq.H + 4}, p.accent.Alpha(drop), railRadius+2, 1.5)
+			}
+			ink := col
+			if !on && !hovered {
+				ink = col.Mix(p.muted, 0.25)
+			}
+			if src := h.logoSrc; src != nil && own == "" && !dragged {
+				// Shrinking with the square as it is pressed.
+				ls := sq.W - 8
+				logo := ui.Rect{X: sq.X + (sq.W-ls)/2, Y: sq.Y + (sq.H-ls)/2, W: ls, H: ls}
+				pt.Clip(logo, 6, func() { pt.Image(src, logo, ui.Contain) })
+			} else {
+				paintLabel(pt, sq, label, 12, ink.Alpha(alpha))
+			}
+			if conn != "" {
+				// At the corner the dots leave, cut out as they are, the
+				// glyph of a server in the rail's ground.
+				d := ui.Rect{X: sq.X - 3, Y: sq.Y + sq.H - 10, W: 13, H: 13}
+				pt.Fill(ui.Rect{X: d.X - 2, Y: d.Y - 2, W: d.W + 4, H: d.H + 4}, ground, 8.5)
+				pt.Fill(d, connCol.Alpha(alpha), 6.5)
+				pt.Icon(iconServer, ui.Rect{X: d.X + 2.5, Y: d.Y + 2.5, W: 8, H: 8}, ground)
+			}
 		}
 		if dot := max(shown, 0); dot > 0.01 || busy > 0.01 {
 			// Below the dot of unsaved changes, cut out as it is: the
 			// dot, which shrinks into the ring as the project works, both
 			// growing from the corner as they come.
-			cx, cy := sq.X+sq.W-2, sq.Y+sq.H-2
+			cx, cy := dotSq.X+dotSq.W-2, dotSq.Y+dotSq.H-2
 			r := (5 + busy) * max(dot, busy)
 			badge := ui.Rect{X: cx - r, Y: cy - r, W: 2 * r, H: 2 * r}
 			if mark && !beacon(pt, badge, dotCol, pulse, 0.9, 0.45) {
@@ -947,11 +1041,30 @@ func (f *frame) railTab(c *ui.Context, a *app, h *desktop, i int, label string) 
 		}
 		if dirty {
 			// Cut out of the square by a ring of the rail's ground.
-			d := ui.Rect{X: sq.X + sq.W - 7, Y: sq.Y - 3, W: 10, H: 10}
+			d := ui.Rect{X: dotSq.X + dotSq.W - 7, Y: dotSq.Y - 3, W: 10, H: 10}
+			if wide {
+				d.Y = dotSq.Y + 4
+			}
 			pt.Fill(ui.Rect{X: d.X - 2, Y: d.Y - 2, W: d.W + 4, H: d.H + 4}, ground, 7)
 			pt.Fill(d, p.text.Alpha(0.85), 5)
 		}
 	})
+	if wide {
+		// The folder's name where the square was, over the branch and its
+		// changes: the tab reads as a browser's vertical tab.
+		b.Children(func() {
+			ui.Column(c).Absolute().Left(12).Right(16).Top(0).Bottom(0).Justify(ui.Center).Gap(1).Clip().Children(func() {
+				col := p.muted
+				if on || hovered {
+					col = p.text
+				}
+				ui.Text(c, name).FontSize(12).FontWeight(500).TextColor(col).SingleLine().Shrink(1)
+				if line := railBranch(h.a); line != "" {
+					ui.Text(c, line).FontSize(10.5).TextColor(p.faint).SingleLine().Shrink(1)
+				}
+			})
+		})
+	}
 	b.ContextMenu(func(mn *ui.Menu) {
 		if mn.Item(revealLabel()).Disabled(dir == "" || remote.Is(dir)).Chosen() {
 			a.host.reveal(dir)
@@ -1254,11 +1367,24 @@ func railInitials(name string) (string, []rune) {
 // dragged over the rail.
 func (f *frame) railAdd(c *ui.Context, a *app, folders bool) {
 	p := a.pal
-	b := ui.ButtonBase(c.Key("rail-add")).Size(railW, railSquare+4).Shrink(0).Label(locales.CmdFileOpenFolder()).
+	wide := a.railWide()
+	height := float32(railSquare + 4)
+	if wide {
+		height = railWideH
+	}
+	b := ui.ButtonBase(c.Key("rail-add")).Size(a.railWidth(), height).Shrink(0).Label(locales.CmdFileOpenFolder()).
 		Tooltip(a.withKey(locales.CmdFileOpenFolder(), "file.openFolder"))
 	hot := b.Hovered() || folders
 	k := b.Animate("hot", unit(hot), 120*time.Millisecond)
 	b.Draw(func(pt *ui.Painter, r ui.Rect) {
+		if wide {
+			// A row as the tabs are, with the plus where their square was.
+			if k > 0.01 {
+				pt.Fill(r, p.accent.Alpha(0.10*k), railRadius)
+			}
+			pt.Icon(iconPlus, ui.Rect{X: r.X + 12, Y: r.Y + (r.H-16)/2, W: 16, H: 16}, p.muted.Mix(p.accent, k))
+			return
+		}
 		sq := ui.Rect{X: r.X + (r.W-railSquare)/2, Y: r.Y + (r.H-railSquare)/2, W: railSquare, H: railSquare}
 		if k > 0.01 {
 			pt.Fill(sq, p.accent.Alpha(0.14*k), railRadius)
@@ -1266,6 +1392,12 @@ func (f *frame) railAdd(c *ui.Context, a *app, folders bool) {
 		pt.StrokeDashed(sq, p.faint.Mix(p.accent, k), railRadius, 1)
 	})
 	b.Children(func() {
+		if wide {
+			ui.Row(c).Absolute().Left(34).Right(8).Top(0).Bottom(0).AlignItems(ui.Center).Clip().Children(func() {
+				ui.Text(c, locales.CmdFileOpenFolder()).FontSize(12).TextColor(p.muted.Mix(p.accent, k)).SingleLine().Shrink(1)
+			})
+			return
+		}
 		ui.Box(c).Absolute().Fill().Justify(ui.Center).AlignItems(ui.Center).Children(func() {
 			ui.Icon(c, iconPlus).FontSize(16).TextColor(p.muted.Mix(p.accent, k))
 		})

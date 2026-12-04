@@ -19,6 +19,7 @@ import (
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 
+	"mayoi/internal/git"
 	"mayoi/internal/remote"
 	"mayoi/internal/settings"
 	"mayoi/locales"
@@ -87,6 +88,76 @@ func TestRailWithOneProject(t *testing.T) {
 	step(tt)
 	if _, ok := tt.Find(locales.CmdFileOpenFolder()); ok {
 		t.Error("the rail is still there with Project Tabs off")
+	}
+}
+
+// Dragged on its right edge, the rail widens and each tab shows its
+// folder's name in place of the square of its initials, over its branch
+// and what its changes are. The width stays within its bounds, and as the
+// window's it carries to the project another click shows.
+func TestRailWidensToShowNames(t *testing.T) {
+	root, other := workspaceFixture(t), workspaceFixture(t)
+	_, hs, tt := railFixture(t, root, other)
+	a := hs[0].a
+	name := filepath.Base(root)
+	a.git.status = &git.Status{Branch: "main", Upstream: "origin/main", Ahead: 2, Behind: 1,
+		Entries: []git.Entry{{Path: filepath.Join(root, "a.go")}, {Path: filepath.Join(root, "b.go")}}}
+	count := func() int {
+		n := 0
+		for _, s := range tt.Texts() {
+			if s == name {
+				n++
+			}
+		}
+		return n
+	}
+	if got := a.railWidth(); got != railW {
+		t.Fatalf("the rail starts %v wide, want %v", got, railW)
+	}
+	narrow := count()
+	r, ok := tt.Find(name)
+	if !ok {
+		t.Fatal("no project tab")
+	}
+	if r.W > railW {
+		t.Fatalf("the tab is %v wide on a %v rail", r.W, railW)
+	}
+	x := float32(railW - 2)
+	tt.Press(x, 400)
+	step(tt)
+	tt.Move(x+40, 400)
+	step(tt)
+	tt.Move(x+112, 400)
+	step(tt)
+	tt.Release(x+112, 400)
+	for range 3 {
+		step(tt)
+	}
+	if got := a.railWidth(); got < 150 {
+		t.Fatalf("the rail is %v wide after the drag, want about 160", got)
+	}
+	if got := count(); got != narrow+1 {
+		t.Errorf("the wide rail shows the name %d times, want one more than the narrow rail's %d: %v", got, narrow, tt.Texts())
+	}
+	if want := "main · 2 files · 1↓ 2↑"; !tt.HasText(want) {
+		t.Errorf("the wide tab shows no %q: %v", want, tt.Texts())
+	}
+	// Another project shown: the rail keeps the width, and the project
+	// shown shows its own.
+	if err := tt.Click(filepath.Base(other)); err != nil {
+		t.Fatal(err)
+	}
+	step(tt)
+	if got := hs[1].a.railWidth(); got != a.railWidth() {
+		t.Errorf("the rail is %v wide after another project shows, want %v", got, a.railWidth())
+	}
+	a.setRailWidth(10)
+	if got := a.railWidth(); got != railW {
+		t.Errorf("the rail narrows to %v, below %v", got, railW)
+	}
+	a.setRailWidth(1000)
+	if got := a.railWidth(); got != railMaxW {
+		t.Errorf("the rail widens to %v, past %v", got, railMaxW)
 	}
 }
 

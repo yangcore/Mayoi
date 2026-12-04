@@ -20,6 +20,7 @@ needs a `## <version>` section here, or its build fails.
 - **Write Commit Message with AI** can use your own OpenAI-compatible endpoint, without signing in to Mon.
 - Diffs remember **Show Full Files**, and `diffFullFiles` sets it for every diff, whole or folded.
 - The merge view colors its three panes as the editor does.
+- Dragged on its right edge, the project rail widens: each tab shows its folder's name, over the branch and its changes.
 
 ## 0.23.11
 
