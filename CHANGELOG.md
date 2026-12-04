@@ -5,6 +5,10 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
+- Saving from an editable diff now applies format-on-save, save code actions and whitespace trimming.
+- The Explorer dims Git-ignored files in a folder of repositories, as it does in one repository.
+- Creating a tag in **Source Control** takes an optional description and can push the tag to a remote.
+- Drag the divider in side-by-side diffs to adjust the width of each side.
 - A quote in the text of a Vue template no longer stops the highlighting that follows it.
 - `codePreview` opens a file chosen in the Explorer in a preview tab, or every file in a tab of its own.
 - **Source Control** opens at the changes when it has uncommitted files, not where the history was left.
