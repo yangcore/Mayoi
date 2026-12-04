@@ -548,6 +548,12 @@ type Layout struct {
 	// ScmChangesRatio is the share of the multi-repository view for changes.
 	// Zero fits the changes to their content, up to half the view.
 	ScmChangesRatio float32 `json:"scmChangesRatio,omitempty"`
+	// ScmCommitsHeight and ScmRepoHeight are how tall the open commits and
+	// repository sections are at the bottom of the source control view,
+	// which a drag on the top edge of either sets. Zero shares what the
+	// changes leave.
+	ScmCommitsHeight float32 `json:"scmCommitsHeight,omitempty"`
+	ScmRepoHeight    float32 `json:"scmRepoHeight,omitempty"`
 }
 
 // DefaultLayout is the layout of a first launch.
@@ -573,6 +579,12 @@ func (l *Layout) Normalize(base Layout) {
 	l.PanelWidth = clamp(l.PanelWidth, 160, 2000)
 	l.CommitFilesWidth = clamp(l.CommitFilesWidth, 140, 800)
 	l.PanelHeight = clamp(l.PanelHeight, 100, 2000)
+	if l.ScmCommitsHeight != 0 {
+		l.ScmCommitsHeight = clamp(l.ScmCommitsHeight, 20, 2000)
+	}
+	if l.ScmRepoHeight != 0 {
+		l.ScmRepoHeight = clamp(l.ScmRepoHeight, 20, 2000)
+	}
 }
 
 // Column is a column of the editor area, as the settings keep it.

@@ -8,6 +8,7 @@ needs a `## <version>` section here, or its build fails.
 - A quote in the text of a Vue template no longer stops the highlighting that follows it.
 - `codePreview` opens a file chosen in the Explorer in a preview tab, or every file in a tab of its own.
 - **Source Control** opens at the changes when it has uncommitted files, not where the history was left.
+- **Source Control** pins commits and repository to the bottom, each as tall as its top edge is dragged.
 - Conflicted files open as text, with accept actions above each conflict.
 - **Resolve in Merge Editor** opens incoming and current above a result, as VS Code does.
 - The merge editor accepts, combines, ignores and resets each conflict, and counts the rest.

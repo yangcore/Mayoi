@@ -103,11 +103,15 @@ type scmState struct {
 	section     scmSection
 	rowsSection scmSection
 	list        ui.ListState
-	row         int
-	selection   ui.Selection[string]
-	anchor      string // the file Shift extends the choice from
-	collapsed   [groupCount]bool
-	rows        []scmRow // as the last frame built them
+	// bottom is the list of the commits, and repo the repository panel's,
+	// which sit at the bottom of the full view.
+	bottom    ui.ListState
+	repo      ui.ListState
+	row       int
+	selection ui.Selection[string]
+	anchor    string // the file Shift extends the choice from
+	collapsed [groupCount]bool
+	rows      []scmRow // as the last frame built them
 	// closedDirs are the folders of the tree closed, by their rows' keys;
 	// dirsGen counts their changes.
 	closedDirs map[string]bool
@@ -517,95 +521,32 @@ func (a *gitContext) scmList(c *ui.Context) {
 	if len(rows) == 0 {
 		return
 	}
+	// The commits and repository sections sit at the bottom of the whole
+	// view, where a drag on their top edge sets how tall they are.
+	at := len(rows)
+	if s.section == scmFull {
+		at = scmBottomAt(rows)
+	}
 	// A file's history shows at once, past the changes above it.
 	if s.revealScope {
 		s.revealScope = false
 		if i := slices.IndexFunc(rows, func(r scmRow) bool { return r.scope }); i >= 0 {
 			s.row = i
 			s.list.ScrollIntoView(i)
-		}
-	}
-	s.list.Selected = &s.row
-	s.list.Header = func(i int) bool { return i < len(rows) && rows[i].header }
-	s.list.Key = func(i int) any {
-		if i >= len(rows) {
-			return i
-		}
-		return rows[i].key
-	}
-	s.list.Label = func(i int) string {
-		switch r := rows[i]; {
-		case r.panel != nil:
-			return r.panel.label
-		case r.header:
-			return ""
-		case r.scope:
-			return locales.ScmPathHistory(a.historyLabel())
-		case r.empty:
-			return a.historyEmpty()
-		case r.note != "":
-			return r.note
-		case r.dir != "":
-			return r.name
-		case r.commit != nil:
-			return r.commit.Subject
-		case r.more:
-			return locales.ScmShowMoreCommits()
-		}
-		return filepath.Base(rows[i].e.Path)
-	}
-	base := c.Theme()
-	quiet := *base
-	quiet.Accent, quiet.AccentText, quiet.SurfaceHover = p.active, p.text, p.hover
-	if s.row >= 0 && s.row < len(rows) && rows[s.row].choice() != "" && !s.selection.Has(rows[s.row].key) {
-		quiet.Accent = p.chrome
-	}
-	c.SetTheme(&quiet)
-	var action func()
-	var out ui.Element
-	buildList := func() {
-		out = ui.List(c.Key("scm"), &s.list, len(rows), func(i int) {
-			switch r := rows[i]; {
-			case r.panel != nil:
-				a.scmPanelRowView(c, r, &action)
-			case r.header:
-				a.scmHeader(c, r, &action)
-			case r.commit != nil:
-				a.scmCommit(c, r, &action)
-			case r.under != nil:
-				a.scmCommitFile(c, i, r, &action)
-			case r.scope:
-				a.scmScope(c)
-			case r.empty:
-				a.scmEmpty(c)
-			case r.more:
-				a.scmMore(c, &action)
-			case r.dir != "":
-				a.scmFolder(c, r, &action)
-			default:
-				a.scmFile(c, r, &action)
+			if i >= at && at < len(rows) {
+				s.bottom.ScrollIntoView(i)
 			}
-		}).Grow(1).Padding(0, 6, 8, 6)
-		out.HandleInput(func(ev ui.InputEvent) bool {
-			if ev.Kind == ui.InputScroll {
-				s.scrolledAt = ev.Time
-			}
-			return a.scmInput(ev, rows)
-		})
-		if s.section == scmChanges {
-			out.Fill()
 		}
 	}
+	if at < len(rows) {
+		a.scmSplit(c, rows, at)
+		return
+	}
+	height := float32(0)
 	if s.section == scmChanges {
-		ui.Box(c.Key("change-list")).FillWidth().Height(min(float32(len(rows))*22+8, 360)).Shrink(0).Children(buildList)
-	} else {
-		buildList()
+		height = min(float32(len(rows))*22+8, 360)
 	}
-	c.SetTheme(base)
-	if action != nil {
-		action()
-	}
-	a.scmListInput(out, rows, s.list.ScrollIntoView)
+	a.scmListElement(c, rows, 0, len(rows), &s.list, "scm", height)
 }
 
 // scmListInput keeps keyboard selection and actions scoped to one repository,
@@ -705,7 +646,7 @@ func (a *gitContext) scmListInput(out ui.Element, rows []scmRow, reveal func(int
 			for k := s.row - 1; k >= 0; k-- {
 				if rows[k].commit == r.under {
 					s.row = k
-					s.list.ScrollIntoView(k)
+					reveal(k)
 					break
 				}
 			}
